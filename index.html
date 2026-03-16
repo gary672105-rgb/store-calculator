@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>開店財務評估計算機</title>
+  <style>
+    :root {
+      --bg: #f9fafb;
+      --card-bg: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --primary: #4f46e5;
+      --primary-light: #e0e7ff;
+      --success: #34d399;
+      --danger: #f87171;
+      --danger-bg: #fef2f2;
+      --border: #e5e7eb;
+      --dark-bg: #111827;
+      --dark-card: #1f2937;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    
+    body { background-color: var(--bg); color: var(--text-main); padding: 20px; line-height: 1.5; }
+    
+    .container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+    
+    .header { background: var(--card-bg); padding: 24px; border-radius: 16px; border: 1px solid var(--border); display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .header-icon { background: var(--primary-light); color: var(--primary); padding: 12px; border-radius: 12px; display: flex; }
+    .header h1 { font-size: 24px; margin-bottom: 4px; }
+    .header p { color: var(--text-muted); font-size: 14px; }
+
+    .main-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
+    @media (min-width: 768px) { .main-grid { grid-template-columns: 2fr 1fr; } }
+
+    .card { background: var(--card-bg); padding: 24px; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+    .card-dark { background: var(--dark-bg); color: white; border: none; display: flex; flex-direction: column; justify-content: space-between; }
+    
+    h2 { font-size: 18px; display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+    .icon-primary { color: var(--primary); }
+    .icon-success { color: var(--success); }
+
+    .input-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 640px) { .input-grid { grid-template-columns: 1fr 1fr; } }
+
+    .input-group { display: flex; flex-direction: column; gap: 6px; }
+    .input-group.full-width { grid-column: 1 / -1; }
+    .input-group label { font-size: 14px; font-weight: 500; color: var(--text-main); }
+    .input-group input, .input-group select { padding: 10px; border: 1px solid var(--border); border-radius: 8px; outline: none; transition: border 0.2s; font-size: 15px; }
+    .input-group input:focus, .input-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+
+    .highlight-box { background: var(--primary-light); padding: 16px; border-radius: 12px; border: 1px solid #c7d2fe; margin-top: 8px; }
+    .highlight-box label { color: #3730a3; font-weight: bold; display: flex; align-items: center; gap: 6px; }
+    .highlight-box input { border-color: #a5b4fc; margin-top: 8px; width: 100%; }
+
+    .warning-msg { background: var(--danger-bg); color: #b91c1c; padding: 10px; border-radius: 6px; font-size: 13px; margin-top: 10px; border: 1px solid #fca5a5; display: none; }
+
+    .output-section { border-bottom: 1px solid #374151; padding-bottom: 16px; margin-bottom: 16px; }
+    .output-section:last-child { border-bottom: none; }
+    .output-label { color: #9ca3af; font-size: 14px; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;}
+    .output-value { font-size: 28px; font-weight: bold; display: flex; align-items: baseline; gap: 8px; }
+    .output-value.success { color: var(--success); }
+    .output-value.danger { color: var(--danger); }
+    .output-unit { font-size: 16px; color: #d1d5db; font-weight: normal; }
+
+    .badge { font-size: 12px; background: #374151; color: #d1d5db; padding: 2px 8px; border-radius: 4px; }
+
+    .break-even-box { background: rgba(31, 41, 55, 0.5); padding: 12px; border-radius: 12px; border: 1px solid #4b5563; }
+    .break-even-box p { color: #d1d5db; font-size: 14px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .break-even-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; }
+    .break-even-row:last-child { margin-bottom: 0; }
+    .break-even-row span:first-child { font-size: 12px; color: #9ca3af; }
+    .break-even-row span:last-child { font-size: 18px; font-weight: bold; color: #93c5fd; }
+    .break-even-row span.unit { font-size: 12px; font-weight: normal; }
+
+    .reference-box { background: #1f2937; padding: 16px; border-radius: 12px; margin-top: 32px; }
+    .reference-box p { font-size: 12px; color: #9ca3af; font-weight: 600; margin-bottom: 12px; }
+    .ref-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: #d1d5db; }
+    .ref-row.total { border-top: 1px solid #374151; padding-top: 8px; margin-top: 8px; font-weight: bold; }
+    
+    svg { width: 20px; height: 20px; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <div class="header-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16.01" y1="10" y2="10"/><line x1="12" x2="12.01" y1="10" y2="10"/><line x1="8" x2="8.01" y1="10" y2="10"/><line x1="8" x2="8.01" y1="14" y2="14"/><line x1="12" x2="12.01" y1="14" y2="14"/><line x1="16" x2="16.01" y1="14" y2="14"/><line x1="8" x2="8.01" y1="18" y2="18"/><line x1="12" x2="12.01" y1="18" y2="18"/><line x1="16" x2="16.01" y1="18" y2="18"/></svg>
+      </div>
+      <div>
+        <h1>開店財務可行性評估</h1>
+        <p>輸入各項成本與營運預估，即時計算回本時間與坪效表現。</p>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div class="card">
+        <h2>
+          <svg class="icon-primary" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2v0a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12v0a2 2 0 0 1-2-2V7"/></svg>
+          輸入參數 (Input)
+        </h2>
+        
+        <div class="input-grid">
+          <div class="input-group">
+            <label>地段</label>
+            <input type="text" id="location" value="市中心商圈">
+          </div>
+          <div class="input-group">
+            <label>行業別</label>
+            <select id="industry">
+              <option value="餐飲業">餐飲業</option>
+              <option value="零售業">零售業</option>
+              <option value="服務業">服務業</option>
+            </select>
+          </div>
+          <div class="input-group">
+            <label>坪數 (坪)</label>
+            <input type="number" id="pingSize" value="30">
+          </div>
+          <div class="input-group">
+            <label>裝修預算 (元)</label>
+            <input type="number" id="renovation" value="1000000">
+          </div>
+
+          <div class="input-group">
+            <label>每月租金 (元)</label>
+            <input type="number" id="rent" value="50000">
+          </div>
+          <div class="input-group">
+            <label>規模 (員工人數)</label>
+            <input type="number" id="employees" value="3">
+          </div>
+          <div class="input-group">
+            <label>員工平均月薪 (元)</label>
+            <input type="number" id="employeeSalary" value="40000">
+          </div>
+          <div class="input-group">
+            <label>其他每月雜支 (水電/行銷等)</label>
+            <input type="number" id="otherCosts" value="30000">
+          </div>
+
+          <div class="input-group">
+            <label>平均客單價 (元)</label>
+            <input type="number" id="ticketSize" value="300">
+          </div>
+          <div class="input-group">
+            <label>毛利率 (%)</label>
+            <input type="number" id="grossMargin" value="60">
+          </div>
+          <div class="input-group">
+            <label>營業時間 (小時/天)</label>
+            <input type="number" id="operatingHours" value="10">
+          </div>
+          <div class="input-group">
+            <label>營運時間預計開多久 (月)</label>
+            <input type="number" id="expectedDuration" value="36">
+          </div>
+          
+          <div class="input-group full-width highlight-box">
+            <label>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+              預估每日客數 (推算營業額之關鍵)
+            </label>
+            <input type="number" id="dailyCustomers" value="100">
+            <div id="capacityWarning" class="warning-msg"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-dark">
+        <div>
+          <h2>
+            <svg class="icon-success" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+            評估結果 (Output)
+          </h2>
+
+          <div class="output-section">
+            <div class="output-label">預計回本時間</div>
+            <div class="output-value" id="paybackDisplay">
+              <span id="paybackMonths" class="success">0</span> 
+              <span id="paybackUnit" class="output-unit">個月</span>
+            </div>
+            <div id="paybackWarning" style="color:#f87171; font-size: 12px; margin-top: 8px; display: none;">
+              ⚠️ 警告：回本期超過預計營運時間
+            </div>
+          </div>
+
+          <div class="output-section">
+            <div class="output-label">每坪營收 (月)</div>
+            <div class="output-value" id="pingEfficacy">NT$0</div>
+          </div>
+
+          <div class="output-section break-even-box">
+            <p>
+              <svg style="color: #60a5fa;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              生存指標：損益兩平點
+            </p>
+            <div class="break-even-row">
+              <span>每月需達成營收</span>
+              <span id="breakEvenRevenue">NT$0</span>
+            </div>
+            <div class="break-even-row">
+              <span>每天至少需幾位客人</span>
+              <span><span id="breakEvenCustomers">0</span> <span class="unit">人/天</span></span>
+            </div>
+          </div>
+
+          <div class="output-section" style="border-bottom: none; padding-bottom: 0;">
+            <div class="output-label">
+              建置座位成本
+              <span class="badge" id="estimatedSeatsBadge">估計 0 個座位</span>
+            </div>
+            <div class="output-value" id="seatCost">NT$0</div>
+          </div>
+        </div>
+
+        <div class="reference-box">
+          <p>試算過程參考 (月為單位)</p>
+          <div class="ref-row">
+            <span>推估營業額：</span>
+            <span id="refRevenue">NT$0</span>
+          </div>
+          <div class="ref-row">
+            <span>總人事成本：</span>
+            <span id="refSalary">NT$0</span>
+          </div>
+          <div class="ref-row">
+            <span>租金與其他雜支：</span>
+            <span id="refOtherFixed">NT$0</span>
+          </div>
+          <div class="ref-row total">
+            <span>預估淨利：</span>
+            <span id="refNetProfit">NT$0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const formatCurrency = (num) => {
+      return new Intl.NumberFormat('zh-TW', { style: 'currency', currency: 'TWD', minimumFractionDigits: 0 }).format(num);
+    };
+
+    const calculate = () => {
+      const getVal = (id) => parseFloat(document.getElementById(id).value) || 0;
+      
+      const pingSize = getVal('pingSize');
+      const renovation = getVal('renovation');
+      const rent = getVal('rent');
+      const employees = getVal('employees');
+      const employeeSalary = getVal('employeeSalary');
+      const otherCosts = getVal('otherCosts');
+      const ticketSize = getVal('ticketSize');
+      const grossMargin = getVal('grossMargin');
+      const operatingHours = getVal('operatingHours');
+      const expectedDuration = getVal('expectedDuration');
+      const dailyCustomers = getVal('dailyCustomers');
+      const industry = document.getElementById('industry').value;
+
+      const seats = Math.max(1, Math.floor(pingSize * 1.2));
+      const monthlyRev = dailyCustomers * ticketSize * 30;
+      const monthlyGrossProfit = monthlyRev * (grossMargin / 100);
+      const totalSalary = employees * employeeSalary;
+      const fixedCosts = rent + otherCosts + totalSalary;
+      const monthlyNet = monthlyGrossProfit - fixedCosts;
+
+      const breakEvenRev = grossMargin > 0 ? fixedCosts / (grossMargin / 100) : 0;
+      const breakEvenDailyCust = ticketSize > 0 ? Math.ceil(breakEvenRev / 30 / ticketSize) : 0;
+
+      const warningEl = document.getElementById('capacityWarning');
+      warningEl.style.display = 'none';
+      if (industry === '餐飲業') {
+        const maxTurnsPerDay = operatingHours / 1.5;
+        const maxCustPerDay = Math.floor(seats * maxTurnsPerDay);
+        if (dailyCustomers > maxCustPerDay) {
+          warningEl.innerText = `⚠️ 產能警告：依坪數與營業時間，理論極限約 ${maxCustPerDay} 客，您輸入的 ${dailyCustomers} 客可能過於樂觀。`;
+          warningEl.style.display = 'block';
+        }
+      }
+
+      const paybackEl = document.getElementById('paybackMonths');
+      const paybackUnitEl = document.getElementById('paybackUnit');
+      const paybackWarningEl = document.getElementById('paybackWarning');
+      
+      paybackWarningEl.style.display = 'none';
+      if (monthlyNet > 0) {
+        const payback = renovation / monthlyNet;
+        paybackEl.innerText = payback.toFixed(1);
+        paybackEl.className = 'success';
+        paybackUnitEl.style.display = 'inline';
+        if (payback > expectedDuration) {
+          paybackWarningEl.style.display = 'block';
+        }
+      } else {
+        paybackEl.innerText = '持續虧損中';
+        paybackEl.className = 'danger';
+        paybackUnitEl.style.display = 'none';
+      }
+
+      const efficacy = pingSize > 0 ? monthlyRev / pingSize : 0;
+      const costPerSeat = renovation / seats;
+
+      document.getElementById('pingEfficacy').innerText = formatCurrency(efficacy);
+      document.getElementById('breakEvenRevenue').innerText = formatCurrency(breakEvenRev);
+      document.getElementById('breakEvenCustomers').innerText = breakEvenDailyCust;
+      document.getElementById('estimatedSeatsBadge').innerText = `估計 ${seats} 個座位`;
+      document.getElementById('seatCost').innerText = formatCurrency(costPerSeat);
+
+      document.getElementById('refRevenue').innerText = formatCurrency(monthlyRev);
+      document.getElementById('refSalary').innerText = formatCurrency(totalSalary);
+      document.getElementById('refOtherFixed').innerText = formatCurrency(rent + otherCosts);
+      
+      const refNetEl = document.getElementById('refNetProfit');
+      refNetEl.innerText = formatCurrency(monthlyNet);
+      refNetEl.style.color = monthlyNet >= 0 ? 'var(--success)' : 'var(--danger)';
+    };
+
+    document.querySelectorAll('input, select').forEach(element => {
+      element.addEventListener('input', calculate);
+    });
+
+    window.onload = calculate;
+  </script>
+</body>
+</html>
