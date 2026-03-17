@@ -3,41 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>開店財務評估計算機</title>
+  <title>商業空間營運可行性評估</title>
   <style>
     :root {
-      --bg: #f9fafb;
-      --card-bg: #ffffff;
-      --text-main: #1f2937;
-      --text-muted: #6b7280;
-      --primary: #4f46e5;
-      --primary-light: #e0e7ff;
-      --success: #34d399;
-      --danger: #f87171;
-      --danger-bg: #fef2f2;
-      --border: #e5e7eb;
-      --dark-bg: #111827;
-      --dark-card: #1f2937;
+      --text-main: #1d1d1f; 
+      --text-muted: #515154;
+      --primary: #f39838; 
+      --primary-light: rgba(243, 152, 56, 0.1);
+      --success: #34c759;
+      --danger: #ff3b30;
+      --danger-bg: rgba(255, 59, 48, 0.1);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     
-    body { background-color: var(--bg); color: var(--text-main); padding: 20px; line-height: 1.5; }
+    body { 
+      background: #f5f7fa; overflow: auto; color: var(--text-main); padding: 20px; line-height: 1.5; position: relative; min-height: 100vh;
+    }
+
+    body::before {
+      content: ''; position: fixed; width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(243, 152, 56, 0.2) 0%, rgba(243, 152, 56, 0) 70%);
+      top: -10%; left: -10%; z-index: -2; filter: blur(50px);
+      animation: fluidFlow1 15s infinite alternate ease-in-out; 
+    }
+
+    body::after {
+      content: ''; position: fixed; width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(233, 142, 46, 0.3) 0%, rgba(243, 152, 56, 0) 90%);
+      bottom: -10%; right: -10%; z-index: -2; filter: blur(50px);
+      animation: fluidFlow2 20s infinite alternate ease-in-out; 
+    }
+
+    @keyframes fluidFlow1 { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(150px, 100px) scale(1.1); } }
+    @keyframes fluidFlow2 { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(-100px, -150px) rotate(10deg); } }
+
+    .container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; position: relative; z-index: 1; }
     
-    .container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
-    
-    .header { background: var(--card-bg); padding: 24px; border-radius: 16px; border: 1px solid var(--border); display: flex; align-items: center; gap: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-    .header-icon { background: var(--primary-light); color: var(--primary); padding: 12px; border-radius: 12px; display: flex; }
-    .header h1 { font-size: 24px; margin-bottom: 4px; }
+    .header, .card { 
+      background: rgba(255, 255, 255, 0.4); 
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 24px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); padding: 24px; 
+    }
+
+    .header { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+    .header-icon { background: var(--primary-light); color: var(--primary); padding: 12px; border-radius: 16px; display: flex; }
+    .header h1 { font-size: 24px; margin-bottom: 4px; font-weight: 600; letter-spacing: -0.5px; }
     .header p { color: var(--text-muted); font-size: 14px; }
 
     .main-grid { display: grid; grid-template-columns: 1fr; gap: 24px; }
     @media (min-width: 768px) { .main-grid { grid-template-columns: 2fr 1fr; } }
 
-    .card { background: var(--card-bg); padding: 24px; border-radius: 16px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-    .card-dark { background: var(--dark-bg); color: white; border: none; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-dark { 
+      background: rgba(30, 30, 30, 0.75); color: white; border: 1px solid rgba(255, 255, 255, 0.05); display: flex; flex-direction: column; justify-content: space-between; 
+    }
     
-    h2 { font-size: 18px; display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+    h2 { font-size: 18px; display: flex; align-items: center; gap: 8px; margin-bottom: 20px; font-weight: 600; }
     .icon-primary { color: var(--primary); }
     .icon-success { color: var(--success); }
 
@@ -46,39 +67,68 @@
 
     .input-group { display: flex; flex-direction: column; gap: 6px; }
     .input-group.full-width { grid-column: 1 / -1; }
-    .input-group label { font-size: 14px; font-weight: 500; color: var(--text-main); }
-    .input-group input, .input-group select { padding: 10px; border: 1px solid var(--border); border-radius: 8px; outline: none; transition: border 0.2s; font-size: 15px; }
-    .input-group input:focus, .input-group select:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+    .input-group label { font-size: 13px; font-weight: 600; color: var(--text-muted); }
+    
+    .input-group input, .input-group select { 
+      background: rgba(255, 255, 255, 0.5); padding: 12px; border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 12px; outline: none; transition: all 0.3s ease; font-size: 15px; color: var(--text-main); font-weight: 500;
+    }
+    .input-group input::placeholder { color: #888; font-weight: normal; }
+    .input-group input:focus, .input-group select:focus { background: rgba(255, 255, 255, 0.9); border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-light); }
 
-    .highlight-box { background: var(--primary-light); padding: 16px; border-radius: 12px; border: 1px solid #c7d2fe; margin-top: 8px; }
-    .highlight-box label { color: #3730a3; font-weight: bold; display: flex; align-items: center; gap: 6px; }
-    .highlight-box input { border-color: #a5b4fc; margin-top: 8px; width: 100%; }
+    .highlight-box { background: rgba(0, 113, 227, 0.05); padding: 16px; border-radius: 16px; border: 1px solid rgba(0, 113, 227, 0.1); margin-top: 8px; }
+    .highlight-box label { color: var(--primary); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+    .highlight-box input { background: rgba(255, 255, 255, 0.8); margin-top: 8px; width: 100%; }
 
-    .warning-msg { background: var(--danger-bg); color: #b91c1c; padding: 10px; border-radius: 6px; font-size: 13px; margin-top: 10px; border: 1px solid #fca5a5; display: none; }
+    #fbOptions {
+      grid-column: 1 / -1; display: none; grid-template-columns: 1fr 1fr; gap: 16px;
+      background: rgba(243, 152, 56, 0.08); padding: 16px; border-radius: 16px; 
+      border: 1px dashed rgba(243, 152, 56, 0.4); margin-top: 4px;
+    }
 
-    .output-section { border-bottom: 1px solid #374151; padding-bottom: 16px; margin-bottom: 16px; }
+    .warning-msg { background: var(--danger-bg); color: var(--danger); padding: 10px; border-radius: 8px; font-size: 13px; margin-top: 10px; border: 1px solid rgba(255, 59, 48, 0.1); display: none; }
+
+    .output-section { border-bottom: 1px solid rgba(255, 255, 255, 0.05); padding-bottom: 16px; margin-bottom: 16px; }
     .output-section:last-child { border-bottom: none; }
-    .output-label { color: #9ca3af; font-size: 14px; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;}
-    .output-value { font-size: 28px; font-weight: bold; display: flex; align-items: baseline; gap: 8px; }
+    .output-label { color: rgba(255, 255, 255, 0.6); font-size: 13px; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;}
+    .output-value { font-size: 28px; font-weight: 700; display: flex; align-items: baseline; gap: 8px; letter-spacing: -0.5px; }
     .output-value.success { color: var(--success); }
     .output-value.danger { color: var(--danger); }
-    .output-unit { font-size: 16px; color: #d1d5db; font-weight: normal; }
+    .output-unit { font-size: 16px; color: rgba(255, 255, 255, 0.5); font-weight: normal; }
 
-    .badge { font-size: 12px; background: #374151; color: #d1d5db; padding: 2px 8px; border-radius: 4px; }
+    .badge { font-size: 12px; background: rgba(255, 255, 255, 0.1); color: white; padding: 4px 10px; border-radius: 20px; backdrop-filter: blur(4px); }
 
-    .break-even-box { background: rgba(31, 41, 55, 0.5); padding: 12px; border-radius: 12px; border: 1px solid #4b5563; }
-    .break-even-box p { color: #d1d5db; font-size: 14px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .health-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.1); }
+    .health-item { display: flex; flex-direction: column; gap: 2px; }
+    .health-label { font-size: 12px; color: rgba(255, 255, 255, 0.5); }
+    .health-value { font-size: 18px; font-weight: 700; }
+    .status-good { color: var(--success); }
+    .status-warn { color: #facc15; }
+    .status-danger { color: var(--danger); }
+
+    .break-even-box { background: rgba(0, 0, 0, 0.2); padding: 16px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.05); }
+    .break-even-box p { color: rgba(255, 255, 255, 0.8); font-size: 14px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
     .break-even-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 8px; }
     .break-even-row:last-child { margin-bottom: 0; }
-    .break-even-row span:first-child { font-size: 12px; color: #9ca3af; }
-    .break-even-row span:last-child { font-size: 18px; font-weight: bold; color: #93c5fd; }
+    .break-even-row span:first-child { font-size: 13px; color: rgba(255, 255, 255, 0.6); }
+    .break-even-row span:last-child { font-size: 18px; font-weight: 700; color: #64d2ff; }
     .break-even-row span.unit { font-size: 12px; font-weight: normal; }
 
-    .reference-box { background: #1f2937; padding: 16px; border-radius: 12px; margin-top: 32px; }
-    .reference-box p { font-size: 12px; color: #9ca3af; font-weight: 600; margin-bottom: 12px; }
-    .ref-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: #d1d5db; }
-    .ref-row.total { border-top: 1px solid #374151; padding-top: 8px; margin-top: 8px; font-weight: bold; }
+    .reference-box { background: rgba(0, 0, 0, 0.2); padding: 16px; border-radius: 16px; margin-top: 24px; border: 1px solid rgba(255, 255, 255, 0.05); }
+    .reference-box p { font-size: 12px; color: rgba(255, 255, 255, 0.5); font-weight: 600; margin-bottom: 12px; }
+    .ref-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 8px; color: rgba(255, 255, 255, 0.8); }
+    .ref-row.total { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 12px; margin-top: 12px; font-weight: bold; color: white; }
     
+    /* 💡 新增：方案比較區塊的 CSS 樣式 */
+    .compare-section { display: none; margin-top: 16px; background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.8); border-radius: 24px; padding: 24px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1); }
+    .compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+    .compare-card { background: rgba(255, 255, 255, 0.7); border-radius: 16px; padding: 20px; border: 1px solid rgba(255, 255, 255, 0.9); position: relative; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .compare-card h3 { font-size: 16px; color: var(--primary); border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 8px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; }
+    .compare-row { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 10px; color: var(--text-main); }
+    .compare-row span:last-child { font-weight: 700; }
+    .del-btn { background: rgba(255,59,48,0.1); color: var(--danger); border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 12px; transition: 0.2s; }
+    .del-btn:hover { background: var(--danger); color: white; }
+
+    .footer { text-align: center; margin-top: 32px; font-size: 12px; color: rgba(29, 29, 31, 0.5); letter-spacing: 0.5px; font-weight: 500; }
     svg { width: 20px; height: 20px; }
   </style>
 </head>
@@ -86,12 +136,15 @@
 
   <div class="container">
     <div class="header">
-      <div class="header-icon">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16.01" y1="10" y2="10"/><line x1="12" x2="12.01" y1="10" y2="10"/><line x1="8" x2="8.01" y1="10" y2="10"/><line x1="8" x2="8.01" y1="14" y2="14"/><line x1="12" x2="12.01" y1="14" y2="14"/><line x1="16" x2="16.01" y1="14" y2="14"/><line x1="8" x2="8.01" y1="18" y2="18"/><line x1="12" x2="12.01" y1="18" y2="18"/><line x1="16" x2="16.01" y1="18" y2="18"/></svg>
-      </div>
-      <div>
-        <h1>開店財務可行性評估</h1>
-        <p>輸入各項成本與營運預估，即時計算回本時間與坪效表現。</p>
+      <img src="logo.png" alt="公司Logo" style="height: 56px; width: auto; border-radius: 8px; object-fit: contain;">
+      <div style="display: flex; align-items: center; gap: 16px; margin-top: 4px;">
+        <div class="header-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16.01" y1="10" y2="10"/><line x1="12" x2="12.01" y1="10" y2="10"/><line x1="8" x2="8.01" y1="10" y2="10"/><line x1="8" x2="8.01" y1="14" y2="14"/><line x1="12" x2="12.01" y1="14" y2="14"/><line x1="16" x2="16.01" y1="14" y2="14"/><line x1="8" x2="8.01" y1="18" y2="18"/><line x1="12" x2="12.01" y1="18" y2="18"/><line x1="16" x2="16.01" y1="18" y2="18"/></svg>
+        </div>
+        <div>
+          <h1>商業空間營運可行性評估</h1>
+          <p>輸入各項成本與營運預估，即時計算回本時間與坪效表現。</p>
+        </div>
       </div>
     </div>
 
@@ -104,8 +157,8 @@
         
         <div class="input-grid">
           <div class="input-group">
-            <label>地段</label>
-            <input type="text" id="location" value="市中心商圈">
+            <label>分析案名</label>
+            <input type="text" id="location" placeholder="例如: 方案A-輕裝修">
           </div>
           <div class="input-group">
             <label>行業別</label>
@@ -113,41 +166,53 @@
               <option value="餐飲業">餐飲業</option>
               <option value="零售業">零售業</option>
               <option value="服務業">服務業</option>
+              <option value="辦公空間">辦公空間</option>
+              <option value="休閒娛樂">休閒娛樂</option>
             </select>
           </div>
+          
+          <div id="fbOptions">
+            <div class="input-group">
+              <label style="color: var(--primary);">營運輪班數 (班)</label>
+              <input type="number" id="shifts" value="1" min="1">
+            </div>
+            <div class="input-group">
+              <label style="color: var(--primary);">預估翻桌率 (次/天)</label>
+              <input type="number" id="turnover" value="3" step="0.5">
+            </div>
+          </div>
+
           <div class="input-group">
-            <label>坪數 (坪)</label>
+            <label>坪數 (坪) <span style="font-weight: normal; color: #888;">影響座位與裝修</span></label>
             <input type="number" id="pingSize" value="30">
           </div>
           <div class="input-group">
-            <label>裝修預算 (元)</label>
-            <input type="number" id="renovation" value="1000000">
+            <label>裝修總預算 (元)</label>
+            <input type="number" id="renovation" placeholder="請輸入總預算金額">
           </div>
-
           <div class="input-group">
             <label>每月租金 (元)</label>
             <input type="number" id="rent" value="50000">
           </div>
           <div class="input-group">
-            <label>規模 (員工人數)</label>
-            <input type="number" id="employees" value="3">
+            <label>規模 (員工總人數) <span id="suggestedEmployees" style="color:var(--primary); font-weight:bold;"></span></label>
+            <input type="number" id="employees" value="4">
           </div>
           <div class="input-group">
-            <label>員工平均月薪 (元)</label>
+            <label>員工平均月薪 (元) <span style="font-weight: normal; color: #888;">計算時自動x120%</span></label>
             <input type="number" id="employeeSalary" value="40000">
           </div>
           <div class="input-group">
             <label>其他每月雜支 (水電/行銷等)</label>
             <input type="number" id="otherCosts" value="30000">
           </div>
-
           <div class="input-group">
             <label>平均客單價 (元)</label>
             <input type="number" id="ticketSize" value="300">
           </div>
           <div class="input-group">
-            <label>毛利率 (%)</label>
-            <input type="number" id="grossMargin" value="60">
+            <label>毛利率 (%) <span style="font-weight: normal; color: #888;">(反推食材/進貨成本)</span></label>
+            <input type="number" id="grossMargin" value="65">
           </div>
           <div class="input-group">
             <label>營業時間 (小時/天)</label>
@@ -157,7 +222,6 @@
             <label>營運時間預計開多久 (月)</label>
             <input type="number" id="expectedDuration" value="36">
           </div>
-          
           <div class="input-group full-width highlight-box">
             <label>
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
@@ -192,57 +256,89 @@
             <div class="output-value" id="pingEfficacy">NT$0</div>
           </div>
 
-          <div class="output-section break-even-box">
-            <p>
-              <svg style="color: #60a5fa;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-              生存指標：損益兩平點
-            </p>
-            <div class="break-even-row">
-              <span>每月需達成營收</span>
-              <span id="breakEvenRevenue">NT$0</span>
+          <div class="output-section" id="fbHealthSection" style="display: none; background: rgba(0,0,0,0.15); padding: 16px; border-radius: 16px;">
+            <div class="output-label" style="color: #fff; font-weight:bold;">
+              餐飲業健康度指標
+              <span class="badge" style="background: rgba(243, 152, 56, 0.2); color: #f39838;">業界標準比對</span>
             </div>
-            <div class="break-even-row">
-              <span>每天至少需幾位客人</span>
-              <span><span id="breakEvenCustomers">0</span> <span class="unit">人/天</span></span>
+            <div class="health-grid">
+              <div class="health-item"><span class="health-label">食材成本</span><span class="health-value" id="healthFood">0%</span></div>
+              <div class="health-item"><span class="health-label">人力成本</span><span class="health-value" id="healthLabor">0%</span></div>
+              <div class="health-item"><span class="health-label">預估淨利率</span><span class="health-value" id="healthProfit">0%</span></div>
             </div>
+            <div id="healthAdvice" style="font-size: 12px; color: rgba(255,255,255,0.7); margin-top: 12px; line-height: 1.5; white-space: pre-line;"></div>
           </div>
 
+          <div class="output-section break-even-box">
+            <p><svg style="color: #ea943b;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> 生存指標：損益兩平點</p>
+            <div class="break-even-row"><span>每月需達成營收</span><span id="breakEvenRevenue">NT$0</span></div>
+            <div class="break-even-row"><span>每天至少需幾位客人</span><span><span id="breakEvenCustomers">0</span> <span class="unit">人/天</span></span></div>
+          </div>
+          
           <div class="output-section" style="border-bottom: none; padding-bottom: 0;">
-            <div class="output-label">
-              建置座位成本
-              <span class="badge" id="estimatedSeatsBadge">估計 0 個座位</span>
-            </div>
+            <div class="output-label">建置座位成本 <span class="badge" id="estimatedSeatsBadge">推估約需 0 個座位</span></div>
             <div class="output-value" id="seatCost">NT$0</div>
           </div>
         </div>
 
         <div class="reference-box">
           <p>試算過程參考 (月為單位)</p>
-          <div class="ref-row">
-            <span>推估營業額：</span>
-            <span id="refRevenue">NT$0</span>
-          </div>
-          <div class="ref-row">
-            <span>總人事成本：</span>
-            <span id="refSalary">NT$0</span>
-          </div>
-          <div class="ref-row">
-            <span>租金與其他雜支：</span>
-            <span id="refOtherFixed">NT$0</span>
-          </div>
-          <div class="ref-row total">
-            <span>預估淨利：</span>
-            <span id="refNetProfit">NT$0</span>
-          </div>
+          <div class="ref-row"><span>推估營業額：</span><span id="refRevenue">NT$0</span></div>
+          <div class="ref-row" style="color: rgba(255,255,255,0.5);"><span>總人事成本 (含20%隱藏)：</span><span id="refSalary">NT$0</span></div>
+          <div class="ref-row" style="color: rgba(255,255,255,0.5);"><span>租金與其他雜支：</span><span id="refOtherFixed">NT$0</span></div>
+          <div class="ref-row total"><span>預估淨利：</span><span id="refNetProfit">NT$0</span></div>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 24px;">
+          <button id="addCompareBtn" style="flex: 1; padding: 14px; background-color: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; transition: background-color 0.2s;">
+            ➕ 加入方案比較
+          </button>
+          <button id="saveBtn" style="flex: 1; padding: 14px; background-color: var(--primary); color: white; border: none; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; transition: background-color 0.2s;">
+            💾 儲存 Excel
+          </button>
         </div>
       </div>
+    </div>
+
+    <div class="compare-section" id="compareSection">
+      <h2>📊 方案預算比較 (最多 3 筆)</h2>
+      <div class="compare-grid" id="compareGrid">
+        </div>
+    </div>
+    
+    <div class="footer">
+      © 2026 啟澄營造有限公司 CI CHENG CONSTRUCTION GROUP. All rights reserved.<br>
+      Store Feasibility Analyzer | Ver 1.3.0 Pro
     </div>
   </div>
 
   <script>
+// --- 授權驗證防護 ---
+const expiryDate = new Date("3026-03-31"); // 👈 這裡設定到期日
+if (new Date() > expiryDate) {
+  document.body.innerHTML = `
+    <div style="display:flex; height:100vh; width:100vw; align-items:center; justify-content:center; background:#ffffff; color:white; flex-direction:column; font-family:sans-serif;">
+      <h1 style="color:#f39838;">⚠️ 專案評估系統授權已到期</h1>
+      <p style="color:#888;">本評估工具為 啟澄營造 專有資產，請聯繫專案窗口以重新取得授權。</p>
+    </div>
+  `;
+  throw new Error("授權過期，終止運行"); // 強制停止後面的計算功能
+}
     const formatCurrency = (num) => {
       return new Intl.NumberFormat('zh-TW', { style: 'currency', currency: 'TWD', minimumFractionDigits: 0 }).format(num);
     };
+
+    const industrySelect = document.getElementById('industry');
+    const fbOptions = document.getElementById('fbOptions');
+    
+    industrySelect.addEventListener('change', () => {
+      if (industrySelect.value === '餐飲業') {
+        fbOptions.style.display = 'grid';
+      } else {
+        fbOptions.style.display = 'none';
+      }
+      calculate();
+    });
 
     const calculate = () => {
       const getVal = (id) => parseFloat(document.getElementById(id).value) || 0;
@@ -255,15 +351,21 @@
       const otherCosts = getVal('otherCosts');
       const ticketSize = getVal('ticketSize');
       const grossMargin = getVal('grossMargin');
-      const operatingHours = getVal('operatingHours');
       const expectedDuration = getVal('expectedDuration');
       const dailyCustomers = getVal('dailyCustomers');
-      const industry = document.getElementById('industry').value;
+      const industry = industrySelect.value;
+
+      const shifts = industry === '餐飲業' ? Math.max(1, getVal('shifts')) : 1;
+      const turnover = industry === '餐飲業' ? getVal('turnover') : 0;
 
       const seats = Math.max(1, Math.floor(pingSize * 1.2));
+      const suggestedEmpPerShift = Math.max(1, Math.ceil(seats / 10));
+      const suggestedTotalEmp = suggestedEmpPerShift * shifts;
+      document.getElementById('suggestedEmployees').innerText = `(建議編制: 約 ${suggestedTotalEmp} 人)`;
+
       const monthlyRev = dailyCustomers * ticketSize * 30;
       const monthlyGrossProfit = monthlyRev * (grossMargin / 100);
-      const totalSalary = employees * employeeSalary;
+      const totalSalary = employees * employeeSalary * 1.2; 
       const fixedCosts = rent + otherCosts + totalSalary;
       const monthlyNet = monthlyGrossProfit - fixedCosts;
 
@@ -272,28 +374,57 @@
 
       const warningEl = document.getElementById('capacityWarning');
       warningEl.style.display = 'none';
-      if (industry === '餐飲業') {
-        const maxTurnsPerDay = operatingHours / 1.5;
-        const maxCustPerDay = Math.floor(seats * maxTurnsPerDay);
+      if (industry === '餐飲業' && turnover > 0) {
+        const maxCustPerDay = Math.floor(seats * turnover);
         if (dailyCustomers > maxCustPerDay) {
-          warningEl.innerText = `⚠️ 產能警告：依坪數與營業時間，理論極限約 ${maxCustPerDay} 客，您輸入的 ${dailyCustomers} 客可能過於樂觀。`;
+          warningEl.innerText = `⚠️ 產能警告：依 ${seats} 個座位與翻桌率 ${turnover} 次計算，極限約 ${maxCustPerDay} 客，${dailyCustomers} 客可能過於樂觀。`;
           warningEl.style.display = 'block';
         }
+      }
+
+      const healthSection = document.getElementById('fbHealthSection');
+      if (industry === '餐飲業' && monthlyRev > 0) {
+        healthSection.style.display = 'block';
+        const foodCostPct = 100 - grossMargin; 
+        const laborCostPct = (totalSalary / monthlyRev) * 100;
+        const profitPct = (monthlyNet / monthlyRev) * 100;
+
+        const foodEl = document.getElementById('healthFood');
+        const laborEl = document.getElementById('healthLabor');
+        const profitEl = document.getElementById('healthProfit');
+        
+        foodEl.innerText = foodCostPct.toFixed(1) + '%';
+        laborEl.innerText = laborCostPct.toFixed(1) + '%';
+        profitEl.innerText = profitPct.toFixed(1) + '%';
+
+        foodEl.className = 'health-value ' + (foodCostPct >= 25 && foodCostPct <= 50 ? 'status-good' : 'status-danger');
+        laborEl.className = 'health-value ' + (laborCostPct <= 25 ? (laborCostPct >= 16 ? 'status-good' : 'status-warn') : 'status-danger');
+        profitEl.className = 'health-value ' + (profitPct >= 10 ? 'status-good' : (profitPct > 0 ? 'status-warn' : 'status-danger'));
+
+        let advice = [];
+        if (laborCostPct > 25) advice.push("⚠️ 人力成本過高 (>25%)，壓縮獲利空間。");
+        if (foodCostPct > 50) advice.push("⚠️ 食材成本過高 (>50%)，建議檢視菜單。");
+        if (profitPct < 10 && profitPct > 0) advice.push("💡 淨利率低於業界標準(10%)，請檢視管銷。");
+        document.getElementById('healthAdvice').innerText = advice.length > 0 ? advice.join('\n') : "✅ 各項指標均在健康範圍內！";
+      } else {
+        healthSection.style.display = 'none';
       }
 
       const paybackEl = document.getElementById('paybackMonths');
       const paybackUnitEl = document.getElementById('paybackUnit');
       const paybackWarningEl = document.getElementById('paybackWarning');
-      
       paybackWarningEl.style.display = 'none';
-      if (monthlyNet > 0) {
+
+      if (monthlyNet > 0 && renovation > 0) {
         const payback = renovation / monthlyNet;
         paybackEl.innerText = payback.toFixed(1);
         paybackEl.className = 'success';
         paybackUnitEl.style.display = 'inline';
-        if (payback > expectedDuration) {
-          paybackWarningEl.style.display = 'block';
-        }
+        if (payback > expectedDuration) paybackWarningEl.style.display = 'block';
+      } else if (renovation === 0) {
+        paybackEl.innerText = '請輸入預算';
+        paybackEl.className = '';
+        paybackUnitEl.style.display = 'none';
       } else {
         paybackEl.innerText = '持續虧損中';
         paybackEl.className = 'danger';
@@ -301,14 +432,13 @@
       }
 
       const efficacy = pingSize > 0 ? monthlyRev / pingSize : 0;
-      const costPerSeat = renovation / seats;
+      const costPerSeat = seats > 0 && renovation > 0 ? renovation / seats : 0;
 
       document.getElementById('pingEfficacy').innerText = formatCurrency(efficacy);
       document.getElementById('breakEvenRevenue').innerText = formatCurrency(breakEvenRev);
       document.getElementById('breakEvenCustomers').innerText = breakEvenDailyCust;
-      document.getElementById('estimatedSeatsBadge').innerText = `估計 ${seats} 個座位`;
+      document.getElementById('estimatedSeatsBadge').innerText = `推估約需 ${seats} 個座位`;
       document.getElementById('seatCost').innerText = formatCurrency(costPerSeat);
-
       document.getElementById('refRevenue').innerText = formatCurrency(monthlyRev);
       document.getElementById('refSalary').innerText = formatCurrency(totalSalary);
       document.getElementById('refOtherFixed').innerText = formatCurrency(rent + otherCosts);
@@ -322,7 +452,115 @@
       element.addEventListener('input', calculate);
     });
 
-    window.onload = calculate;
+    // 💡 新增：方案比較核心邏輯
+    let compareList = [];
+    
+    document.getElementById('addCompareBtn').addEventListener('click', () => {
+      if (compareList.length >= 3) {
+        alert('為了畫面整潔，最多只能同時比較 3 筆方案喔！你可以先刪除一筆。');
+        return;
+      }
+      
+      const locName = document.getElementById('location').value || `未命名方案 ${compareList.length + 1}`;
+      const renoBudget = document.getElementById('renovation').value || 0;
+      const monthlyNet = document.getElementById('refNetProfit').innerText;
+      const paybackTxt = document.getElementById('paybackMonths').innerText;
+      const paybackStatus = document.getElementById('paybackMonths').className;
+      const paybackUnit = document.getElementById('paybackUnit').style.display === 'none' ? '' : '個月';
+      
+      const fullPaybackStr = (paybackTxt === '持續虧損中' || paybackTxt === '請輸入預算') ? paybackTxt : `${paybackTxt} ${paybackUnit}`;
+
+      // 把當下畫面上的數字推入記憶清單
+      compareList.push({
+        id: Date.now(),
+        name: locName,
+        budget: formatCurrency(renoBudget),
+        netProfit: monthlyNet,
+        payback: fullPaybackStr,
+        status: paybackStatus
+      });
+      
+      renderCompare();
+      
+      // 加入成功的小回饋
+      const btn = document.getElementById('addCompareBtn');
+      btn.innerText = "✅ 加入成功";
+      setTimeout(() => { btn.innerText = "➕ 加入方案比較"; }, 1500);
+    });
+
+    // 畫出比較卡片的功能
+    function renderCompare() {
+      const section = document.getElementById('compareSection');
+      const grid = document.getElementById('compareGrid');
+      grid.innerHTML = '';
+      
+      if (compareList.length === 0) {
+        section.style.display = 'none';
+        return;
+      }
+      
+      section.style.display = 'block';
+      
+      compareList.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'compare-card';
+        
+        // 判斷字體顏色
+        const netColor = item.netProfit.includes('-') ? 'var(--danger)' : 'var(--success)';
+        const pbColor = item.status === 'danger' ? 'var(--danger)' : 'var(--success)';
+
+        card.innerHTML = `
+          <h3 style="margin-top:0;">${item.name} 
+            <button class="del-btn" onclick="removeCompare(${item.id})" title="移除此方案">✕</button>
+          </h3>
+          <div class="compare-row"><span>總裝修預算</span><span style="color:var(--primary); font-size:16px;">${item.budget}</span></div>
+          <div class="compare-row"><span>預估月淨利</span><span style="color: ${netColor}">${item.netProfit}</span></div>
+          <div class="compare-row"><span>回本時間</span><span style="color: ${pbColor}">${item.payback}</span></div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // 刪除比較卡片的功能
+    window.removeCompare = (id) => {
+      compareList = compareList.filter(item => item.id !== id);
+      renderCompare();
+    };
+
+    // 原本的存檔邏輯
+    document.getElementById('saveBtn').addEventListener('click', () => {
+      const loc = document.getElementById('location').value || '未命名';
+      const ind = document.getElementById('industry').value;
+      const ping = document.getElementById('pingSize').value;
+      const reno = document.getElementById('renovation').value || 0;
+      const rent = document.getElementById('rent').value;
+      const emp = document.getElementById('employees').value;
+      const empSal = document.getElementById('employeeSalary').value;
+      const shifts = ind === '餐飲業' ? document.getElementById('shifts').value : 1;
+      const turnover = ind === '餐飲業' ? document.getElementById('turnover').value : 0;
+      const other = document.getElementById('otherCosts').value;
+      const ticket = document.getElementById('ticketSize').value;
+      const margin = document.getElementById('grossMargin').value;
+      const hours = document.getElementById('operatingHours').value;
+      const duration = document.getElementById('expectedDuration').value;
+      const customers = document.getElementById('dailyCustomers').value;
+
+      const rev = document.getElementById('refRevenue').innerText.replace(/[^0-9.-]+/g,"");
+      const net = document.getElementById('refNetProfit').innerText.replace(/[^0-9.-]+/g,"");
+      const payback = document.getElementById('paybackMonths').innerText;
+      
+      const now = new Date().toLocaleString('zh-TW');
+      const csvLine = `${now},${loc},${ind},${ping},${reno},${rent},${emp},${empSal},${shifts},${turnover},${other},${ticket},${margin},${hours},${duration},${customers},${rev},${net},${payback}`;
+      
+      window.chrome.webview.postMessage(csvLine);
+    });
+
+    window.onload = () => {
+      if (industrySelect.value === '餐飲業') {
+        fbOptions.style.display = 'grid';
+      }
+      calculate();
+    };
   </script>
 </body>
 </html>
